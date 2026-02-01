@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard C</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .coord-login { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .coord-container { max-width: 1000px; margin: 0 auto; display: none; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0; }
+        .stat-big { font-size: 32px !important; font-weight: bold; }
+        .prof-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .prof-table th, .prof-table td { padding: 15px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .prof-table th { background: #4a5568; color: white; font-weight: 600; }
+        .prof-table th:last-child, .prof-table td:last-child { text-align: center; }
+        .prof-table td:last-child button { background: #e53e3e; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .prof-table td:last-child button:hover { background: #c53030; }
+        .filtros { margin: 20px 0; }
+        .filtros input { padding: 12px; border: 2px solid #ddd; border-radius: 10px; width: 400px; }
+        .login-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 100%; }
+        .login-btn { width: 100%; padding: 15px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; margin: 10px 0; }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px;">
+
+    <!-- LOGIN COORDINADORA -->
+    <div id="coordLoginScreen" class="coord-login">
+        <div class="login-container">
+            <h1>🔐 Dashboard Coordinadora</h1>
+            <p><strong>Colegio San José de Fontibón</strong></p>
+            <form id="coordLoginForm">
+                <input type="text" id="coordUsername" placeholder="Usuario:" required>
+                <input type="password" id="coordPassword" placeholder="Contraseña" required>
+                <button type="submit" class="login-btn">🚀 ACCEDER</button>
+            </form>
+            <div id="coordLoginError" style="color: #e53e3e; margin-top: 10px;"></div>
+            <div style="margin-top: 20px; font-size: 14px; color: #666; text-align: center;">
+                <strong>Usuario:</strong> Usuario<br>
+                <strong>Contraseña:</strong> Contraseña
+            </div>
+            <button onclick="window.location.href='index.html'" style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 10px;">👨‍🏫 Ir a Profesores</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="coordMainContent" class="coord-container">
+        <div class="header" style="background: white; padding: 20px 30px; border-radius: 20px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
+            <h1>📊 Dashboard COORDINADORA</h1>
+            <div>
+        
+                <button onclick="cerrarCoord()" style="background: #e53e3e; color: white; padding: 12px 24px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold;">🔐 Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <!-- STATS GENERALES -->
+        <div class="stats-grid">
+            <div class="stat-card" style="background: #c6f6d5;">
+                <div style="font-size: 18px; opacity: 0.8;">Total Citaciones</div>
+                <div class="stat-big" id="totalCitaciones">0</div>
+            </div>
+            <div class="stat-card" style="background: #bee3f8;">
+                <div style="font-size: 18px; opacity: 0.8;">Profesor Más Activo</div>
+                <div class="stat-big" id="profMasActivo">-</div>
+            </div>
+            <div class="stat-card" style="background: #fef5e7;">
+                <div style="font-size: 18px; opacity: 0.8;">Profesores Activos</div>
+                <div class="stat-big" id="profesoresActivos">0</div>
+            </div>
+        </div>
+
+        <!-- TABLA PROFESORES CON BOTÓN ELIMINAR -->
+        <div style="background: white; padding: 30px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            <h2 style="margin-bottom: 20px;">📈 Estadísticas por PROFESOR</h2>
+            <div class="filtros">
+                <input type="text" id="buscarProf" placeholder="🔍 Buscar profesor por nombre...">
+                <button onclick="window.cargarDatosProfesores()" class="login-btn" style="padding: 12px 24px; margin-left: 10px;">🔄 Recargar Datos</button>
+            </div>
+            
+            <table class="prof-table" id="tablaProfesores">
+                <thead><tr>
+                    <th>Profesor</th>
+                    <th>Total Citaciones</th>
+                    <th>Estudiantes Citados</th>
+                    <th>Cursos Activos</th>
+                    <th style="width: 120px;">🗑️ Eliminar</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('coordAccess') === 'true') {
+                document.getElementById('coordLoginScreen').style.display = 'none';
+                document.getElementById('coordMainContent').style.display = 'block';
+                document.getElementById('coordUser').textContent = localStorage.getItem('coordUser') || 'Coordinadora';
+                window.cargarDatosProfesores();
+            }
+            
+            document.getElementById('coordLoginForm').onsubmit = e => {
+                e.preventDefault();
+                const user = document.getElementById('coordUsername').value.trim();
+                const pass = document.getElementById('coordPassword').value;
+                const error = document.getElementById('coordLoginError');
+                
+                if (user === 'coord.sjf' && pass === 'fontibon2026') {
+                    localStorage.setItem('coordAccess', 'true');
+                    localStorage.setItem('coordUser', user);
+                    document.getElementById('coordLoginScreen').style.display = 'none';
+                    document.getElementById('coordMainContent').style.display = 'block';
+                    document.getElementById('coordUser').textContent = user;
+                    window.cargarDatosProfesores();
+                } else {
+                    error.textContent = '❌ Usuario o contraseña incorrectos';
+                    document.getElementById('coordUsername').value = '';
+                    document.getElementById('coordPassword').value = '';
+                }
+            };
+        });
+        
+        // ⭐ NUEVA FUNCIÓN: ELIMINAR PROFESOR ⭐
+        window.eliminarProfesor = (profesor) => {
+            if (confirm(`⚠️ ¿Eliminar TODOS los datos de ${profesor}?\n\nEsto borrará sus citaciones permanentemente.`)) {
+                localStorage.removeItem(`citacionesMatematicas_${profesor}`);
+                console.log(`🗑️ Datos de ${profesor} ELIMINADOS`);
+                alert(`✅ Datos de ${profesor} eliminados correctamente`);
+                window.cargarDatosProfesores(); // Recargar tabla
+            }
+        };
+        
+        window.cargarDatosProfesores = () => {
+            const todosDatos = {};
+            let totalProfesores = 0;
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('citacionesMatematicas_')) {
+                    totalProfesores++;
+                    try {
+                        const profesor = key.replace('citacionesMatematicas_', '');
+                        todosDatos[profesor] = JSON.parse(localStorage.getItem(key));
+                    } catch(e) {
+                        console.error(`Error cargando ${key}`);
+                    }
+                }
+            }
+            
+            window.datosCoord = todosDatos;
+            window.generarEstadisticasCoord();
+            console.log(`📊 ${totalProfesores} profesores encontrados`);
+        };
+        
+        window.generarEstadisticasCoord = () => {
+            if (!window.datosCoord) return;
+            
+            let totalCitaciones = 0, profesoresActivos = 0;
+            const statsPorProf = {};
+            
+            Object.keys(window.datosCoord).forEach(profesor => {
+                const dataProf = window.datosCoord[profesor];
+                let citacionesProf = 0, estCitados = 0, cursosProf = 0;
+                
+                Object.values(dataProf).forEach(cursoData => {
+                    if (cursoData.estudiantes && cursoData.estudiantes.length > 0) {
+                        cursosProf++;
+                        cursoData.estudiantes.forEach(est => {
+                            const citadas = est.citada || 0;
+                            if (citadas > 0) {
+                                citacionesProf += citadas;
+                                estCitados++;
+                            }
+                        });
+                    }
+                });
+                
+                if (citacionesProf > 0 || cursosProf > 0) {
+                    statsPorProf[profesor] = {
+                        citaciones: citacionesProf,
+                        estudiantes: estCitados,
+                        cursos: cursosProf
+                    };
+                    totalCitaciones += citacionesProf;
+                    profesoresActivos++;
+                }
+            });
+            
+            document.getElementById('totalCitaciones').textContent = totalCitaciones;
+            document.getElementById('profesoresActivos').textContent = profesoresActivos;
+            
+            const profMax = Object.keys(statsPorProf).reduce((max, prof) => 
+                statsPorProf[prof].citaciones > (statsPorProf[max]?.citaciones || 0) ? prof : max, '');
+            document.getElementById('profMasActivo').textContent = profMax || '-';
+            
+            window.mostrarTablaProfesores(statsPorProf);
+        };
+        
+        window.mostrarTablaProfesores = (stats) => {
+            const tbody = document.querySelector('#tablaProfesores tbody');
+            const buscar = document.getElementById('buscarProf').value.toLowerCase();
+            
+            tbody.innerHTML = '';
+            
+            Object.entries(stats)
+                .filter(([prof]) => !buscar || prof.toLowerCase().includes(buscar))
+                .sort((a,b) => b[1].citaciones - a[1].citaciones)
+                .forEach(([prof, data]) => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td style="font-weight: bold; font-size: 15px;">${prof}</td>
+                        <td style="color: #667eea; font-size: 18px; font-weight: bold;">${data.citaciones}</td>
+                        <td style="font-size: 15px;">${data.estudiantes}</td>
+                        <td style="color: #28a745; font-size: 15px; font-weight: bold;">${data.cursos}</td>
+                        <td><button onclick="window.eliminarProfesor('${prof}')">🗑️ Eliminar</button></td>
+                    `;
+                });
+        };
+        
+        document.addEventListener('input', e => {
+            if (e.target.id === 'buscarProf') window.generarEstadisticasCoord();
+        });
+        
+        window.cerrarCoord = () => {
+            localStorage.removeItem('coordAccess');
+            localStorage.removeItem('coordUser');
+            document.getElementById('coordMainContent').style.display = 'none';
+            document.getElementById('coordLoginScreen').style.display = 'flex';
+        };
+    </script>
+</body>
+</html>
+
+
+
+

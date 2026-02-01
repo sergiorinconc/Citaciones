@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Citaciones - Matemáticas SJF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- LOGIN CON BOTÓN COORDINADORA -->
+    <div id="loginScreen">
+        <div class="login-container">
+            <h1>🔐 Sistema Citaciones</h1>
+            <p>Colegio San José de Fontibón</p>
+            
+            <!-- ✅ BOTÓN COORDINADORA AQUÍ - SIEMPRE VISIBLE -->
+            <div style="text-align:center; margin:20px 0; padding:15px; background:#e8f4f8; border-radius:10px;">
+                <h3>👑 Panel Coordinadora</h3>
+                <a href="coordinadora.html" style="background:#2563eb; color:white; padding:12px 25px; text-decoration:none; border-radius:8px; font-size:16px; display:inline-block;">
+                    🔐 Entrar al Panel Coordinadora
+                </a>
+            </div>
+
+            <!-- Login Profes -->
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Usuario (Profes)" required>
+                <input type="password" id="password" placeholder="Contraseña (Cédula)" required>
+                <button type="submit" class="login-btn">ENTRAR 👨‍🏫</button>
+            </form>
+            <div id="loginError"></div>
+            <div style="margin-top: 20px; font-size: 12px; color: #666;">
+                <strong>RECUERDA:</strong> Nombredeusuario / cedula
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN (DOCENTES) -->
+    <div id="mainContent">
+        <div class="header">
+            <h1>📊 Sistema Citaciones Matemáticas</h1>
+            <div>
+                <span id="currentUser"></span>
+                <button id="logoutBtn">🔐 Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div id="dashboardStats">
+            <div class="stat-card pendiente" id="totalPendientes">0 Pendientes</div>
+            <div class="stat-card" id="totalEstudiantes">0 Estudiantes</div>
+        </div>
+
+        <!-- 5 CURSOS (sin cambios) -->
+        <div class="curso-container" data-curso="1">
+            <div class="curso-header">📚 Curso 1 </div>
+            <div class="curso-controls">
+                <select id="trimestre1"><option value="1">1er Trimestre</option><option value="2">2do</option><option value="3">3er</option></select>
+                <input type="file" id="excel1" accept=".xlsx,.xls" />
+                <span id="status1">⏳ Esperando Excel</span>
+                <button id="pdf1">📄 PDF</button>
+            </div>
+            <div class="tabla-container">
+                <table id="tablaCurso1"><thead><tr><th>#</th><th>Estudiante</th><th>Cognitivo</th><th>Procedimental</th><th>Corte</th><th>Citaciones</th><th>Acción</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="limpiarCurso1"></div>
+        </div>
+
+        <div class="curso-container" data-curso="2">
+            <div class="curso-header">📚 Curso 2 </div>
+            <div class="curso-controls">
+                <select id="trimestre2"><option value="1">1er Trimestre</option><option value="2">2do</option><option value="3">3er</option></select>
+                <input type="file" id="excel2" accept=".xlsx,.xls" />
+                <span id="status2">⏳ Esperando Excel</span>
+                <button id="pdf2">📄 PDF</button>
+            </div>
+            <div class="tabla-container">
+                <table id="tablaCurso2"><thead><tr><th>#</th><th>Estudiante</th><th>Cognitivo</th><th>Procedimental</th><th>Corte</th><th>Citaciones</th><th>Acción</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="limpiarCurso2"></div>
+        </div>
+
+        <div class="curso-container" data-curso="3">
+            <div class="curso-header">📚 Curso 3 </div>
+            <div class="curso-controls">
+                <select id="trimestre3"><option value="1">1er Trimestre</option><option value="2">2do</option><option value="3">3er</option></select>
+                <input type="file" id="excel3" accept=".xlsx,.xls" />
+                <span id="status3">⏳ Esperando Excel</span>
+                <button id="pdf3">📄 PDF</button>
+            </div>
+            <div class="tabla-container">
+                <table id="tablaCurso3"><thead><tr><th>#</th><th>Estudiante</th><th>Cognitivo</th><th>Procedimental</th><th>Corte</th><th>Citaciones</th><th>Acción</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="limpiarCurso3"></div>
+        </div>
+
+        <div class="curso-container" data-curso="4">
+            <div class="curso-header">📚 Curso 4 </div>
+            <div class="curso-controls">
+                <select id="trimestre4"><option value="1">1er Trimestre</option><option value="2">2do</option><option value="3">3er</option></select>
+                <input type="file" id="excel4" accept=".xlsx,.xls" />
+                <span id="status4">⏳ Esperando Excel</span>
+                <button id="pdf4">📄 PDF</button>
+            </div>
+            <div class="tabla-container">
+                <table id="tablaCurso4"><thead><tr><th>#</th><th>Estudiante</th><th>Cognitivo</th><th>Procedimental</th><th>Corte</th><th>Citaciones</th><th>Acción</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="limpiarCurso4"></div>
+        </div>
+
+        <div class="curso-container" data-curso="5">
+            <div class="curso-header">📚 Curso 5 </div>
+            <div class="curso-controls">
+                <select id="trimestre5"><option value="1">1er Trimestre</option><option value="2">2do</option><option value="3">3er</option></select>
+                <input type="file" id="excel5" accept=".xlsx,.xls" />
+                <span id="status5">⏳ Esperando Excel</span>
+                <button id="pdf5">📄 PDF</button>
+            </div>
+            <div class="tabla-container">
+                <table id="tablaCurso5"><thead><tr><th>#</th><th>Estudiante</th><th>Cognitivo</th><th>Procedimental</th><th>Corte</th><th>Citaciones</th><th>Acción</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="limpiarCurso5"></div>
+        </div>
+    </div>
+    <!-- DEBUG: Verificar renderTabla funciona -->
+<script>
+window.renderTablaDebug = (curso) => {
+    console.log('🔧 DEBUG renderTabla curso', curso);
+    console.log('📊 window.data[curso]:', window.data?.[curso]);
+    
+    const tabla = document.getElementById(`tablaCurso${curso}`);
+    if (!tabla) {
+        console.error('❌ Tabla no encontrada:', `tablaCurso${curso}`);
+        return;
+    }
+    
+    if (!window.data?.[curso]?.estudiantes?.length) {
+        console.error('❌ No hay estudiantes en data[curso]');
+        return;
+    }
+    
+    console.log('✅ Renderizando', window.data[curso].estudiantes.length, 'estudiantes');
+    window.renderTabla(curso);
+};
+</script>
+
+
+    <script src="js/Utils.js"></script>
+    <script src="js/Login.js"></script>
+    <script src="js/pdfEvidencia.js"></script>
+    <script src="js/Excel.js"></script>
+    <script src="js/Render.js"></script>
+</body>
+</html>
+
